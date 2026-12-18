@@ -118,5 +118,13 @@
     "price": "",
     "status": "available",
     "usdz": true
+  },
+  {
+    "id": "S016",
+    "name": "Staples standard staples 5000, 2 boxes",
+    "category": "Other",
+    "price": "",
+    "status": "available",
+    "usdz": true
   }
 ]
