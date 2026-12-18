@@ -37,7 +37,7 @@ function buyRow(it, email) {
   row.append(p);
   if (isSold(it)) {
     const s = document.createElement("span");
-    s.className = "soldtag"; s.textContent = "Sold";
+    s.className = "soldtag"; s.textContent = "Buy";      // struck-through "Buy", no button
     row.append(s);
   } else {
     const b = document.createElement("a");

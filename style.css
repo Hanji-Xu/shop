@@ -18,7 +18,7 @@ select { font: inherit; }
 .sold model-viewer, .sold .photos img { filter: grayscale(1); opacity: .45; }
 .sold .name, .sold .meta { color: #999; }
 .sold .price { text-decoration: line-through; color: #999; }
-.soldtag { color: #999; }
+.soldtag { color: #999; text-decoration: line-through; border: 1px solid #ccc; padding: 4px 16px; }
 .cover { display: none; position: absolute; inset: 0; background: rgba(255,255,255,.7); align-items: center; justify-content: center; font-size: 28px; font-weight: bold; pointer-events: none; }
 .sold:hover .cover, .sold.tapped .cover { display: flex; }
 
@@ -31,3 +31,4 @@ select { font: inherit; }
 .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
 @media (max-width: 700px) { .photos { grid-template-columns: repeat(2, 1fr); } }
 .photos img { width: 100%; display: block; }
+model-viewer::part(default-progress-bar) { display: none; }
