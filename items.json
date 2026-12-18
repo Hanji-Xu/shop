@@ -1,0 +1,130 @@
+[
+  {
+    "id": "S001",
+    "name": "Deli blue ballpoint pen",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S002",
+    "name": "Amiro hair removal device, in box",
+    "category": "Beauty",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S003",
+    "name": "Amiro Red Wave hair removal device",
+    "category": "Beauty",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S004",
+    "name": "Assorted pencils (7)",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S005",
+    "name": "Carhartt beanie",
+    "category": "Clothing",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S006",
+    "name": "Patterned knit gloves",
+    "category": "Clothing",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S007",
+    "name": "Black gloves",
+    "category": "Clothing",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S008",
+    "name": "Deli liquid highlighters, orange and blue (4)",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S009",
+    "name": "Pilot FriXion Ball pens 0.7 mm, assorted ink",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S010",
+    "name": "Mary Kay red hanging makeup bag",
+    "category": "Bags",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S011",
+    "name": "Black+Decker rice cooker, 8 cups",
+    "category": "Kitchen",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S012",
+    "name": "Staedtler Noris stick 434 red pens (19)",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S013",
+    "name": "Staedtler Noris stick 434 blue pens (25)",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S014",
+    "name": "Staedtler Noris HB pencils (12)",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S015",
+    "name": "Staedtler compass 550 50 with case",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  },
+  {
+    "id": "S016",
+    "name": "Staples No. 2 mechanical pencils (7)",
+    "category": "Stationery",
+    "price": "",
+    "status": "available",
+    "usdz": true
+  }
+]

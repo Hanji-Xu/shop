@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For sale</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  body { font: 15px/1.4 system-ui, -apple-system, sans-serif; color: #000; background: #fff; margin: 0 auto; padding: 16px; max-width: 1100px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { margin: 0 0 12px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+  select { font: inherit; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .item { border: 1px solid #000; padding: 8px; }
+  model-viewer { width: 100%; height: 260px; background: #fff; }
+  .name { font-weight: bold; }
+  .sold { opacity: .4; }
+</style>
+</head>
+<body>
+<h1>For sale</h1>
+<p>Drag a model to rotate it. On iPhone, tap the AR button to see it in your room. Message me to buy.</p>
+
+<div class="filters">
+  <label>Category <select id="cat"><option value="">All</option></select></label>
+  <label>Status <select id="status">
+    <option value="">All</option><option value="available" selected>Available</option><option value="sold">Sold</option>
+  </select></label>
+  <label>Sort <select id="sort">
+    <option value="id">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
+  </select></label>
+  <span id="count"></span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+let items = [];
+const $ = id => document.getElementById(id);
+const price = it => it.price === "" || it.price == null ? null : Number(String(it.price).replace(/[^0-9.]/g, ""));
+
+fetch("items.json", { cache: "no-store" }).then(r => r.json()).then(data => {
+  items = data;
+  [...new Set(items.map(i => i.category || "Other"))].sort().forEach(c => $("cat").add(new Option(c, c)));
+  render();
+});
+["cat", "status", "sort"].forEach(id => $(id).addEventListener("change", render));
+
+function render() {
+  const cat = $("cat").value, status = $("status").value, sort = $("sort").value;
+  let list = items.filter(i => (!cat || (i.category || "Other") === cat) && (!status || (i.status || "available") === status));
+  list.sort((a, b) => {
+    if (sort === "id") return b.id.localeCompare(a.id);
+    const pa = price(a), pb = price(b);
+    if (pa === null) return 1; if (pb === null) return -1;   // "Ask" goes last
+    return sort === "low" ? pa - pb : pb - pa;
+  });
+  $("count").textContent = list.length + " items";
+  $("grid").innerHTML = "";
+  for (const it of list) {
+    const d = document.createElement("div");
+    d.className = "item" + (it.status === "sold" ? " sold" : "");
+    const mv = document.createElement("model-viewer");
+    mv.setAttribute("src", "models/" + it.id + ".glb");
+    if (it.usdz) mv.setAttribute("ios-src", "models/" + it.id + ".usdz");
+    mv.setAttribute("alt", it.name);
+    mv.setAttribute("camera-controls", "");
+    mv.setAttribute("touch-action", "pan-y");
+    mv.setAttribute("loading", "lazy");
+    mv.setAttribute("ar", "");
+    mv.setAttribute("ar-modes", "webxr scene-viewer quick-look");
+    const p = price(it);
+    const info = document.createElement("div");
+    info.innerHTML = '<div class="name"></div><div class="meta"></div>';
+    info.querySelector(".name").textContent = it.name;
+    info.querySelector(".meta").textContent =
+      (p === null ? "Ask" : "$" + p) + " · " + (it.category || "Other") + " · " + (it.status || "available") + " · " + it.id;
+    d.append(mv, info);
+    $("grid").append(d);
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+name: Publish
+# On every push: turn new model uploads into items, update items.json, publish the site.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Anything to convert?
+        id: check
+        run: echo "todo=$(python3 tools/update_items.py --check)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Blender
+        if: steps.check.outputs.todo == 'convert'
+        uses: actions/cache@v4
+        with:
+          path: blender
+          key: blender-4.3.2
+
+      - name: Install Blender
+        if: steps.check.outputs.todo == 'convert'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 libice6
+          if [ ! -x blender/blender ]; then
+            curl -sL https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz | tar -xJ
+            mv blender-4.3.2-linux-x64 blender
+          fi
+
+      - name: Update models and items.json
+        run: python3 tools/update_items.py --blender "$PWD/blender/blender"
+
+      - name: Save changes back to the repo
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A models items.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Add new items from uploaded models"
+            git push
+          fi
+
+      - name: Build site folder
+        run: mkdir -p _site && cp -r index.html items.json models _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
