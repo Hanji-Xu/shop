@@ -58,7 +58,7 @@ jobs:
           fi
 
       - name: Build site folder
-        run: mkdir -p _site && cp -r index.html items.json models _site/
+        run: mkdir -p _site && cp -r index.html items.json site.json models _site/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

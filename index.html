@@ -17,11 +17,12 @@
   model-viewer { width: 100%; height: 260px; background: #fff; }
   .name { font-weight: bold; }
   .sold { opacity: .4; }
+  .buy { display: inline-block; margin-top: 6px; color: #000; }
 </style>
 </head>
 <body>
 <h1>For sale</h1>
-<p>Drag a model to rotate it. On iPhone, tap the AR button to see it in your room. Message me to buy.</p>
+<p>Drag a model to rotate it. On iPhone, tap the AR button to see it in your room. To buy, tap "Email to buy".</p>
 
 <div class="filters">
   <label>Category <select id="cat"><option value="">All</option></select></label>
@@ -37,12 +38,16 @@
 <div class="grid" id="grid"></div>
 
 <script>
-let items = [];
+let items = [], EMAIL = "";
 const $ = id => document.getElementById(id);
 const price = it => it.price === "" || it.price == null ? null : Number(String(it.price).replace(/[^0-9.]/g, ""));
 
-fetch("items.json", { cache: "no-store" }).then(r => r.json()).then(data => {
+Promise.all([
+  fetch("items.json", { cache: "no-store" }).then(r => r.json()),
+  fetch("site.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))
+]).then(([data, site]) => {
   items = data;
+  EMAIL = (site.email || "").trim();
   [...new Set(items.map(i => i.category || "Other"))].sort().forEach(c => $("cat").add(new Option(c, c)));
   render();
 });
@@ -77,6 +82,19 @@ function render() {
     info.querySelector(".name").textContent = it.name;
     info.querySelector(".meta").textContent =
       (p === null ? "Ask" : "$" + p) + " · " + (it.category || "Other") + " · " + (it.status || "available") + " · " + it.id;
+    if (it.status !== "sold") {
+      const a = document.createElement("a");
+      a.className = "buy";
+      a.textContent = "Email to buy";
+      if (EMAIL) {
+        const subject = "Interested in " + it.id + " – " + it.name;
+        const body = "Hi,\n\nI'm interested in " + it.id + " – " + it.name + " (" + (p === null ? "price: ask" : "$" + p) + ").\n\n";
+        a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      } else {
+        a.textContent += " (address not set yet)";
+      }
+      info.append(a);
+    }
     d.append(mv, info);
     $("grid").append(d);
   }

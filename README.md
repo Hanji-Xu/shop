@@ -15,8 +15,12 @@ A bare-bones page of things for sale. Each item is a 3D model you can rotate (an
 ## Remove an item
 Delete its `S###.glb` and `S###.usdz` from `models`. Its entry disappears from `items.json` on the next update.
 
+## Change the email buyers write to
+Edit `site.json` and put your address in `"email"`. Every item gets an "Email to buy" link that opens an email with the item's ID and name already filled in.
+
 ## Files
-- `index.html`: the whole site (edit the line "Message me to buy." to add how to reach you)
+- `index.html`: the whole site
+- `site.json`: the email address for "Email to buy"
 - `items.json`: the list of items
 - `models/`: `S###.glb` (web) and `S###.usdz` (iPhone AR)
 - `tools/`: the converter and the script the GitHub Action runs (`.github/workflows/publish.yml`)
