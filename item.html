@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hanji’s second hand store</title>
+<title>Hanji’s Second-Hand Store</title>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -18,7 +18,7 @@ loadData().then(([items, site]) => {
   const it = items.find(i => i.id === id);
   const page = $("page");
   if (!it) { page.textContent = "Item not found."; return; }
-  document.title = it.name + " – Hanji’s second hand store";
+  document.title = it.id + " – " + it.name + " – Hanji’s Second-Hand Store";
   page.className = isSold(it) ? "sold" : "";
 
   const h = document.createElement("h1"); h.textContent = it.name; h.className = "name";
