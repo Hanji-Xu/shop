@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For sale</title>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<p><a href="./">← All items</a></p>
+<div id="page"></div>
+
+<script src="common.js"></script>
+<script>
+loadData().then(([items, site]) => {
+  const id = new URLSearchParams(location.search).get("id");
+  const it = items.find(i => i.id === id);
+  const page = $("page");
+  if (!it) { page.textContent = "Item not found."; return; }
+  document.title = it.name + " – For sale";
+  page.className = isSold(it) ? "sold" : "";
+
+  const h = document.createElement("h1"); h.textContent = it.name; h.className = "name";
+  const meta = document.createElement("div"); meta.className = "meta";
+  meta.textContent = (it.category || "Other") + " · " + it.id + (isSold(it) ? " · sold" : "");
+
+  const big = document.createElement("div"); big.className = "big";
+  const cover = document.createElement("div"); cover.className = "cover"; cover.textContent = "Sold";
+  big.append(viewer(it), cover);
+  big.addEventListener("click", () => big.classList.toggle("tapped"));
+  if (isSold(it)) big.classList.add("sold");
+
+  const photos = document.createElement("div"); photos.className = "photos";
+  for (const n of it.photos || []) {            // grid shows small thumbnails; click opens the full photo
+    const a = document.createElement("a");
+    a.href = "photos/" + it.id + "/" + n + ".webp";
+    const img = document.createElement("img");
+    img.src = "photos/" + it.id + "/" + n + "_t.webp"; img.alt = it.name;
+    img.loading = "lazy"; img.decoding = "async"; img.width = 400; img.height = 400;
+    img.style.height = "auto";
+    a.append(img); photos.append(a);
+  }
+  page.append(h, meta, big, photos, buyRow(it, (site.email || "").trim()));
+});
+</script>
+</body>
+</html>

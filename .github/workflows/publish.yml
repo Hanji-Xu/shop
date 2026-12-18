@@ -49,21 +49,23 @@ jobs:
             mv blender-4.3.2-linux-x64 blender
           fi
 
-      - name: Update models and items.json
-        run: python3 tools/update_items.py --blender "$PWD/blender/blender"
+      - name: Update models, photos and items.json
+        run: |
+          pip install -q pillow pillow-heif
+          python3 tools/update_items.py --blender "$PWD/blender/blender"
 
       - name: Save changes back to the repo
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -A models items.json
+          git add -A models photos items.json
           if ! git diff --cached --quiet; then
             git commit -m "Add new items from uploaded models"
             git push
           fi
 
       - name: Build site folder
-        run: mkdir -p _site && cp -r index.html items.json site.json models _site/
+        run: mkdir -p _site && cp -r index.html item.html common.js style.css items.json site.json models photos _site/
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

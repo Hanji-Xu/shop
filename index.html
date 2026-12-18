@@ -5,29 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>For sale</title>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
-<style>
-  body { font: 15px/1.4 system-ui, -apple-system, sans-serif; color: #000; background: #fff; margin: 0 auto; padding: 16px; max-width: 1100px; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  p { margin: 0 0 12px; }
-  .filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
-  select { font: inherit; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
-  .item { border: 1px solid #000; padding: 8px; }
-  model-viewer { width: 100%; height: 260px; background: #fff; }
-  .name { font-weight: bold; }
-  .sold { opacity: .4; }
-  .buy { display: inline-block; margin-top: 6px; color: #000; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <h1>For sale</h1>
-<p>Drag a model to rotate it. On iPhone, tap the AR button to see it in your room. To buy, tap "Email to buy".</p>
+<p>Drag a model to rotate it, pinch to zoom. Click an item for photos. On iPhone, tap the AR button to see it in your room.</p>
 
 <div class="filters">
   <label>Category <select id="cat"><option value="">All</option></select></label>
   <label>Status <select id="status">
-    <option value="">All</option><option value="available" selected>Available</option><option value="sold">Sold</option>
+    <option value="" selected>All</option><option value="available">Available</option><option value="sold">Sold</option>
   </select></label>
   <label>Sort <select id="sort">
     <option value="id">Newest first</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option>
@@ -37,15 +24,11 @@
 
 <div class="grid" id="grid"></div>
 
+<script src="common.js"></script>
 <script>
-let items = [], EMAIL = "";
-const $ = id => document.getElementById(id);
-const price = it => it.price === "" || it.price == null ? null : Number(String(it.price).replace(/[^0-9.]/g, ""));
+let items = [], EMAIL = "", firstRender = true;
 
-Promise.all([
-  fetch("items.json", { cache: "no-store" }).then(r => r.json()),
-  fetch("site.json", { cache: "no-store" }).then(r => r.json()).catch(() => ({}))
-]).then(([data, site]) => {
+loadData().then(([data, site]) => {
   items = data;
   EMAIL = (site.email || "").trim();
   [...new Set(items.map(i => i.category || "Other"))].sort().forEach(c => $("cat").add(new Option(c, c)));
@@ -57,47 +40,62 @@ function render() {
   const cat = $("cat").value, status = $("status").value, sort = $("sort").value;
   let list = items.filter(i => (!cat || (i.category || "Other") === cat) && (!status || (i.status || "available") === status));
   list.sort((a, b) => {
+    if (isSold(a) !== isSold(b)) return isSold(a) ? 1 : -1;       // sold items go last
     if (sort === "id") return b.id.localeCompare(a.id);
     const pa = price(a), pb = price(b);
-    if (pa === null) return 1; if (pb === null) return -1;   // "Ask" goes last
+    if (pa === null) return 1; if (pb === null) return -1;         // "Ask" goes last
     return sort === "low" ? pa - pb : pb - pa;
   });
   $("count").textContent = list.length + " items";
   $("grid").innerHTML = "";
-  for (const it of list) {
+  list.forEach((it, n) => {
     const d = document.createElement("div");
-    d.className = "item" + (it.status === "sold" ? " sold" : "");
-    const mv = document.createElement("model-viewer");
-    mv.setAttribute("src", "models/" + it.id + ".glb");
-    if (it.usdz) mv.setAttribute("ios-src", "models/" + it.id + ".usdz");
-    mv.setAttribute("alt", it.name);
-    mv.setAttribute("camera-controls", "");
-    mv.setAttribute("touch-action", "pan-y");
-    mv.setAttribute("loading", "lazy");
-    mv.setAttribute("ar", "");
-    mv.setAttribute("ar-modes", "webxr scene-viewer quick-look");
-    const p = price(it);
+    d.className = "item" + (isSold(it) ? " sold" : "");
+    const mv = viewer(it, { loading: "lazy" });
     const info = document.createElement("div");
     info.innerHTML = '<div class="name"></div><div class="meta"></div>';
     info.querySelector(".name").textContent = it.name;
-    info.querySelector(".meta").textContent =
-      (p === null ? "Ask" : "$" + p) + " · " + (it.category || "Other") + " · " + (it.status || "available") + " · " + it.id;
-    if (it.status !== "sold") {
-      const a = document.createElement("a");
-      a.className = "buy";
-      a.textContent = "Email to buy";
-      if (EMAIL) {
-        const subject = "Interested in " + it.id + " – " + it.name;
-        const body = "Hi,\n\nI'm interested in " + it.id + " – " + it.name + " (" + (p === null ? "price: ask" : "$" + p) + ").\n\n";
-        a.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-      } else {
-        a.textContent += " (address not set yet)";
-      }
-      info.append(a);
-    }
-    d.append(mv, info);
+    info.querySelector(".meta").textContent = (it.category || "Other") + " · " + it.id;
+    const cover = document.createElement("div");
+    cover.className = "cover"; cover.textContent = "Sold";
+    d.append(mv, info, buyRow(it, EMAIL), cover);
+
+    // a click (not a drag) opens the item page; on phones the first tap on a sold item shows "Sold"
+    let x0 = 0, y0 = 0, touch = false;
+    d.addEventListener("pointerdown", e => { x0 = e.clientX; y0 = e.clientY; touch = e.pointerType === "touch"; });
+    d.addEventListener("click", e => {
+      if (Math.hypot(e.clientX - x0, e.clientY - y0) > 6) return;
+      if (isSold(it) && touch && !d.classList.contains("tapped")) { d.classList.add("tapped"); return; }
+      location.href = "item.html?id=" + encodeURIComponent(it.id);
+    });
+
+    if (firstRender && n === 0) rotateHint(d, mv);
+    if (firstRender && n === 1) zoomHint(d, mv);
     $("grid").append(d);
-  }
+  });
+  firstRender = false;
+}
+
+// First item: model-viewer's hand, for 5 seconds after it loads, then never again.
+function rotateHint(card, mv) {
+  mv.setAttribute("interaction-prompt", "auto");
+  mv.setAttribute("interaction-prompt-threshold", "0");
+  mv.addEventListener("load", () => setTimeout(() => mv.setAttribute("interaction-prompt", "none"), 5000), { once: true });
+}
+
+// Second item: zoom in, zoom out, back, with a short label, for 5 seconds after it loads.
+function zoomHint(card, mv) {
+  mv.addEventListener("load", () => {
+    const hint = document.createElement("div");
+    hint.className = "hint"; hint.textContent = "Pinch to zoom";
+    card.append(hint);
+    const o = mv.getCameraOrbit();
+    const at = r => mv.cameraOrbit = `${o.theta}rad ${o.phi}rad ${o.radius * r}m`;
+    setTimeout(() => at(0.55), 300);
+    setTimeout(() => at(1.35), 1800);
+    setTimeout(() => at(0.55), 3300);
+    setTimeout(() => { mv.cameraOrbit = "auto auto auto"; hint.remove(); }, 5000);
+  }, { once: true });
 }
 </script>
 </body>
