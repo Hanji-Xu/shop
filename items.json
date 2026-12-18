@@ -3,7 +3,7 @@
     "id": "S001",
     "name": "Deli blue ballpoint pen",
     "category": "Stationery",
-    "price": "2",
+    "price": "0.5",
     "status": "available",
     "usdz": true,
     "photos": [
@@ -69,7 +69,7 @@
     "id": "S003",
     "name": "Assorted pencils (7)",
     "category": "Stationery",
-    "price": "3",
+    "price": "1",
     "status": "available",
     "usdz": true,
     "photos": [
@@ -135,9 +135,9 @@
   },
   {
     "id": "S005",
-    "name": "Black knit gloves",
+    "name": "Black fabric gloves",
     "category": "Clothing",
-    "price": "8",
+    "price": "3",
     "status": "available",
     "usdz": true,
     "photos": [
@@ -169,7 +169,7 @@
     "id": "S006",
     "name": "Dark brown gloves",
     "category": "Clothing",
-    "price": "8",
+    "price": "4",
     "status": "available",
     "usdz": true,
     "photos": [
@@ -203,7 +203,7 @@
     "id": "S007",
     "name": "Deli liquid highlighters, orange and blue (4)",
     "category": "Stationery",
-    "price": "4",
+    "price": "2",
     "status": "available",
     "usdz": true,
     "photos": [
