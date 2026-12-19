@@ -32,3 +32,4 @@ select { font: inherit; }
 @media (max-width: 700px) { .photos { grid-template-columns: repeat(2, 1fr); } }
 .photos img { width: 100%; display: block; }
 model-viewer::part(default-progress-bar) { display: none; }
+.note { margin: 6px 0 12px; }

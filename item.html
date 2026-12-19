@@ -44,7 +44,8 @@ loadData().then(([items, site]) => {
     img.style.height = "auto";
     a.append(img); photos.append(a);
   }
-  page.append(h, meta, big, photos, buyRow(it, (site.email || "").trim()));
+  const note = document.createElement("p"); note.className = "note"; note.textContent = it.note || "";
+  page.append(h, meta, note, big, photos, buyRow(it, (site.email || "").trim()));
 });
 </script>
 </body>
